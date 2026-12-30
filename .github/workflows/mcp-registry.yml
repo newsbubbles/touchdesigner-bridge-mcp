@@ -8,7 +8,8 @@ name: List in the MCP Registry
 on:
   release:
     types: [published]
-  workflow_dispatch:
+  push:
+    branches: [registry-dry-run]
 
 permissions:
   id-token: write   # GitHub's proof of which repo this is
@@ -17,7 +18,7 @@ permissions:
 jobs:
   list:
     name: list in the MCP Registry
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
+    if: github.event_name == 'push' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     env:
       PUBLISHER: v1.8.28
@@ -45,4 +46,4 @@ jobs:
           jq --arg v "${TAG#v}" '.version = $v' server.json > server.new
           mv server.new server.json
       - run: ./mcp-publisher login github-oidc
-      - run: ./mcp-publisher publish
+      - run: ./mcp-publisher validate
